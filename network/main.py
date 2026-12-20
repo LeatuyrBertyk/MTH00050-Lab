@@ -14,7 +14,7 @@ if __name__ == "__main__":
         (3, 5, 20),
         (4, 5, 4),
     ]
-    source, sink = 0, 5  # 23
+    source, sink = 0, 5
     network = Network(edge_list)
 
     print(f"Max-flow: {max_flow(network, source, sink)}")
