@@ -1,5 +1,5 @@
 """
-Non-weighted Graph declaration and methods implementation
+Non-weighted Graph class declaration.
 """
 
 from collections import deque
@@ -57,7 +57,7 @@ class Graph:
 
     def degree(self, u: int) -> int:
         """
-        The degree of vertice
+        The degree of vertice.
         """
         if self.is_empty or u not in self.vertices:
             return 0
@@ -66,7 +66,7 @@ class Graph:
 
     def in_degree(self, u: int) -> int:
         """
-        The in-degree of vertice in case of the graph is directed
+        The in-degree of vertice in case of the graph is directed.
         """
         if self.is_empty or u not in self.vertices or not self.is_directed:
             return 0
@@ -80,7 +80,7 @@ class Graph:
 
     def out_degree(self, u: int) -> int:
         """
-        The out-degree of vertice in case of the graph is directed
+        The out-degree of vertice in case of the graph is directed.
         """
         if self.is_empty or u not in self.vertices or not self.is_directed:
             return 0
@@ -90,7 +90,7 @@ class Graph:
     @property
     def is_completed(self) -> bool:
         """
-        Check if the graph is completed
+        Check if the graph is completed.
         """
         if self.is_empty:
             return False
@@ -105,7 +105,7 @@ class Graph:
     @property
     def is_circular(self) -> bool:
         """
-        Check if the graph is circular
+        Check if the graph is circular.
         """
         if self.is_empty:
             return False
@@ -140,7 +140,7 @@ class Graph:
     @property
     def is_start(self) -> bool:
         """
-        Check if the graph is star
+        Check if the graph is star.
         """
         if self.is_empty or self.is_directed or self.num_vertices <= 1:
             return False
@@ -159,7 +159,7 @@ class Graph:
     @property
     def is_wheel(self) -> bool:
         """
-        Check is the graph is a wheel
+        Check is the graph is a wheel.
         """
         if self.is_empty or self.is_directed or self.num_vertices < 3:
             return False
@@ -202,7 +202,7 @@ class Graph:
     @property
     def is_connected(self) -> bool:
         """
-        Check is the graph is connected
+        Check is the graph is connected.
         """
         if self.is_empty:
             return False
@@ -223,7 +223,7 @@ class Graph:
     @property
     def is_bipartite(self) -> bool:
         """
-        Check is the graph is bipartite
+        Check is the graph is bipartite.
         """
         if self.is_empty:
             return False
@@ -252,7 +252,7 @@ class Graph:
     @property
     def is_complete_bipartite(self) -> bool:
         """
-        Check if the graph is complete bipartite
+        Check if the graph is complete bipartite.
         """
         if self.is_empty:
             return False
@@ -287,7 +287,7 @@ class Graph:
     @property
     def num_connected_components(self) -> int:
         """
-        Count number of connected components in the graph
+        Count number of connected components in the graph.
         """
         if self.is_empty:
             return 0
@@ -313,7 +313,7 @@ class Graph:
 
     def traverse(self, start, method="bfs") -> list:
         """
-        Traverse the graph with method is either 'bfs' or 'dfs'
+        Traverse the graph with method is either 'bfs' or 'dfs'.
         """
         if self.is_empty or start not in self.vertices or method not in ("dfs", "bfs"):
             return []
@@ -352,6 +352,9 @@ class Graph:
 
     @property
     def euler_path_circuit(self) -> tuple[str | None, list]:
+        """
+        Check if the graph has Euler path or circuit, and return it.
+        """
         if self.is_empty:
             return (None, [])
         if self.is_directed:

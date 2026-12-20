@@ -1,5 +1,5 @@
 """
-Max-flow Min-cur problem solving with Ford-Fulkerson and Edmons-Karp algorithm
+Max-flow Min-cur problem solving by Ford-Fulkerson and Edmons-Karp algorithm.
 """
 
 from collections import deque
@@ -8,6 +8,9 @@ from network.network import Network
 
 
 def max_flow(network: Network, s: int, t: int, method="ford-fulkerson") -> float:
+    """
+    Find max-flow by  eitheer Ford-Fulkerson or Edmonds-Karp.
+    """
     if (
         network.is_empty
         or s not in network.vertices
@@ -21,6 +24,11 @@ def max_flow(network: Network, s: int, t: int, method="ford-fulkerson") -> float
     res = 0.0
 
     def find_augmenting_path(use_bfs: bool) -> tuple[float | None, dict]:
+        """
+        Find augmenting path by:
+            - BFS when Edmons-Karp
+            - DFS when Ford-Fulkerson
+        """
         parent: dict[int, int | None] = {v: None for v in network.vertices}
         parent[s] = s
         container = deque([s])

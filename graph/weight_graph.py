@@ -1,5 +1,5 @@
 """
-Weighted Graph declaration and methods implementation
+Weighted Graph class declaration.
 """
 
 from collections import defaultdict

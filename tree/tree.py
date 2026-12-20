@@ -1,5 +1,5 @@
 """
-This file includes declaration of Binary Search Tree class and their traverse methods.
+Declaration of Binary Search Tree (BST) class.
 """
 
 
@@ -10,6 +10,10 @@ class BST:
         self.right = right
 
     def add(self, val: int) -> None:
+        """
+        Add 'val' to the tree.
+        Note: a BST cannot contains repeated values.
+        """
         if val is None:
             return
         elif self.val is None:
@@ -29,6 +33,9 @@ class BST:
                 self.right.add(val)
 
     def traverse(self, method="in") -> list:
+        """
+        Traverse the tree by in-order, pre-order, or post-order.
+        """
         if method not in ("in", "pre", "post"):
             raise ValueError("Method must be `in` or `pre` or `post`")
 
@@ -66,14 +73,3 @@ class BST:
 
         methods[method](self)
         return res
-
-
-if __name__ == "__main__":
-    bst = BST()
-    bst.add(10)
-    bst.add(8)
-    bst.add(11)
-
-    print(f"In-order:   {bst.traverse('in')}")
-    print(f"Pre-order:  {bst.traverse('pre')}")
-    print(f"Post-order: {bst.traverse('post')}")

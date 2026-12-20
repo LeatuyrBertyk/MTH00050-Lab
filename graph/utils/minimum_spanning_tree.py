@@ -1,5 +1,5 @@
 """
-Find Minimum-spanning-tree (MST) by Prim and Kruskal algorithm
+Find Minimum Spanning Tree (MST) by Prim and Kruskal algorithm.
 """
 
 import heapq
@@ -10,6 +10,9 @@ from graph.weight_graph import WeightGraph
 def find_mst(
     graph: WeightGraph, method="kruskal", start=None, required_edges=None
 ) -> tuple[float | None, list]:
+    """
+    Find MST by either Prim or Kruskal algorithm.
+    """
     if graph.is_empty:
         return (None, [])
 
@@ -25,6 +28,9 @@ def find_mst(
 def prim(
     graph: WeightGraph, start: int, required_edges: list[tuple[int, int]] | None = None
 ) -> tuple[float | None, list]:
+    """
+    Find MST by Prim algorithm
+    """
     if graph.is_empty or start not in graph.vertices:
         return (None, [])
 
@@ -65,6 +71,9 @@ def prim(
 def kruskal(
     graph: WeightGraph, required_edges: list[tuple[int, int]] | None = None
 ) -> tuple[float | None, list]:
+    """
+    Find MST by Kruskal algorithm
+    """
     if graph.is_empty:
         return (None, [])
 

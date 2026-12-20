@@ -1,5 +1,5 @@
 """
-Network declaration
+Network declaration.
 """
 
 from collections import defaultdict

@@ -1,5 +1,5 @@
 """
-This file contains functions to re-construct a tree when exactly two methods in in_order, pre_order, post_order are given.
+Re-construct the BST when knowing two in three traversal methods in-order, pre-order, and psot-order.
 """
 
 from tree.tree import BST

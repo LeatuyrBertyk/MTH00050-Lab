@@ -1,5 +1,5 @@
 """
-Find path from one vertex to another
+Find path from one vertex to another.
 """
 
 import heapq
@@ -11,8 +11,8 @@ from graph.weight_graph import WeightGraph
 
 def find_path(graph: Graph, start: int, end: int, method="bfs") -> tuple[bool, list]:
     """
-    Find path from start to end by either 'bfs' or 'dfs'.
-    With 'bfs', we also get the shortest path between them.
+    Find path from start to end by either BFS or DFS.
+    With BFS, we also get the shortest path between them.
     """
     if (
         start not in graph.vertices
@@ -71,6 +71,9 @@ def find_path(graph: Graph, start: int, end: int, method="bfs") -> tuple[bool, l
 
 
 def dijkstra(graph: WeightGraph, start: int, end: int) -> tuple[float | None, list]:
+    """
+    Find the shortest path from 'start' to 'end' by Dijkstra algorithm.
+    """
     if (
         graph.is_empty
         or graph.negative_weight
