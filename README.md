@@ -2,9 +2,12 @@
 
 > Python code implementation and sample tests for Graph, Tree and Network data structure, prepare for the Final test of MTH00050-Combinatorial Mathematics course at HCMUS.
 
+> [!NOTE]
+> **Disclaimer:** This repository and its materials are intended for educational and research purposes only.
+
 ---
 
-## Project Structure
+## Project structure
 
 ```text
 MTH00050-Lab/
