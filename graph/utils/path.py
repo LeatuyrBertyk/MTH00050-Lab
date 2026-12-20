@@ -1,14 +1,19 @@
 """
-Find path from one vertex to another by either 'bfs' or 'dfs`.
-With 'bfs', we also get the shortest path between them.
+Find path from one vertex to another
 """
 
+import heapq
 from collections import deque
 
 from graph import Graph
+from weight_graph import WeightGraph
 
 
 def find_path(graph: Graph, start: int, end: int, method="bfs") -> tuple[bool, list]:
+    """
+    Find path from start to end by either 'bfs' or 'dfs'.
+    With 'bfs', we also get the shortest path between them.
+    """
     if (
         start not in graph.vertices
         or end not in graph.vertices
@@ -63,3 +68,51 @@ def find_path(graph: Graph, start: int, end: int, method="bfs") -> tuple[bool, l
                     parent[v] = u
 
     return (False, [])
+
+
+def dijkstra(graph: WeightGraph, start: int, end: int) -> tuple[float | None, list]:
+    if (
+        graph.is_empty
+        or graph.negative_weight
+        or start not in graph.vertices
+        or end not in graph.vertices
+    ):
+        return (None, [])
+
+    if end == start:
+        return (0, [start])
+
+    dist = {v: float("inf") for v in graph.vertices}
+    parent: dict = {v: None for v in graph.vertices}
+    dist[start] = 0
+    parent[start] = start
+
+    pq = [(0.0, start)]
+
+    while pq:
+        current_dist, u = heapq.heappop(pq)
+
+        if u == end:
+            break
+
+        if current_dist > dist[u]:
+            continue
+
+        for v, w in graph.adj_list.get(u, []):
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                parent[v] = u
+                heapq.heappush(pq, (dist[v], v))
+
+    if dist[end] == float("inf"):
+        return (None, [])
+
+    path = [end]
+    cur = end
+    while cur is not None and cur != start:
+        cur = parent[cur]
+        path.append(cur)
+
+    path.reverse()
+
+    return (dist[end], path)

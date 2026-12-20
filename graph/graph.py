@@ -1,5 +1,5 @@
 """
-Graph declaration and methods implementation
+Non-weighted Graph declaration and methods implementation
 """
 
 from collections import deque
