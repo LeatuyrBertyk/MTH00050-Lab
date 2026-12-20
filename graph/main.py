@@ -17,5 +17,4 @@ if __name__ == "__main__":
 
     SAMPLE_EDGES_LIST = [(1, 2, 1), (2, 5, 4), (1, 5, 7)]
     g = WeightGraph(SAMPLE_EDGES_LIST)
-
-    print(find_mst(g, "prim"))
+    print(find_mst(g, "kruskal", start=None, required_edges=[(2, 5)]))

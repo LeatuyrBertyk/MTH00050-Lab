@@ -8,21 +8,23 @@ from graph.weight_graph import WeightGraph
 
 
 def find_mst(
-    graph: WeightGraph, method="kruskal", start=None
+    graph: WeightGraph, method="kruskal", start=None, required_edges=None
 ) -> tuple[float | None, list]:
     if graph.is_empty:
         return (None, [])
 
     if method == "prim":
         start = start if start is not None else graph.vertices[0]
-        return prim(graph, start)
+        return prim(graph, start, required_edges=required_edges)
     elif method == "kruskal":
-        return kruskal(graph)
+        return kruskal(graph, required_edges=required_edges)
 
     return (None, [])
 
 
-def prim(graph: WeightGraph, start: int) -> tuple[float | None, list]:
+def prim(
+    graph: WeightGraph, start: int, required_edges: list[tuple[int, int]] | None = None
+) -> tuple[float | None, list]:
     if graph.is_empty or start not in graph.vertices:
         return (None, [])
 
@@ -60,7 +62,9 @@ def prim(graph: WeightGraph, start: int) -> tuple[float | None, list]:
     return (total_cost, mst)
 
 
-def kruskal(graph: WeightGraph) -> tuple[float | None, list]:
+def kruskal(
+    graph: WeightGraph, required_edges: list[tuple[int, int]] | None = None
+) -> tuple[float | None, list]:
     if graph.is_empty:
         return (None, [])
 
@@ -89,9 +93,21 @@ def kruskal(graph: WeightGraph) -> tuple[float | None, list]:
         return True
 
     edges = sorted(graph.edges, key=lambda x: (x[2], x[0], x[1]))
+    edge_weights = {(min(u, v), max(u, v)): w for u, v, w in edges}
     mst = []
     total_cost = 0
     num_vertices = graph.num_vertices
+
+    if required_edges:
+        required_edges = [(min(u, v), max(u, v)) for u, v in required_edges]
+        for u, v in required_edges:
+            if (u, v) not in edge_weights:
+                return (None, [])
+            if not unite(u, v):
+                return (None, [])
+
+            mst.append((u, v, edge_weights[(u, v)]))
+            total_cost += edge_weights[(u, v)]
 
     for u, v, w in edges:
         if len(mst) == num_vertices - 1:
