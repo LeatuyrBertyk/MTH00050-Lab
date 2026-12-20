@@ -32,7 +32,7 @@ class Graph:
         index = {vertices: idx for idx, vertices in enumerate(self.vertices)}
         self.adj_matrix = [[0] * self.num_vertices for _ in range(self.num_vertices)]
         for u in self.vertices:
-            for v in self.adj_list[u]:
+            for v in self.adj_list.get(u, []):
                 self.adj_matrix[index[u]][index[v]] = 1
 
         self.is_directed = False
@@ -177,15 +177,16 @@ class Graph:
 
             hub = self.vertices[0]
             start = self.vertices[1]
+            rims_len = 3
         else:
             if len(hubs) != 1 or len(rims) != self.num_vertices - 1:
                 return False
             hub = hubs[0]
             start = rims[0]
+            rims_len = len(rims)
 
         cur = start
         prev = None
-        rims_len = len(rims)
 
         for count in range(rims_len):
             nxt = next((u for u in self.adj_list[cur] if u != prev and u != hub), None)
@@ -295,7 +296,7 @@ class Graph:
         visited = {v: False for v in self.vertices}
 
         for u in self.vertices:
-            if visited[u]:
+            if visited[u] is True:
                 continue
 
             res += 1
@@ -351,96 +352,52 @@ class Graph:
 
     @property
     def euler_path_circuit(self) -> tuple[str | None, list]:
-        """
-        Check if the graph has Euler path or circuit
-
-        Return:
-            (type, []): 'type' is 'path' or 'circuit' or None, and '[]' is the list when traverse this Euler path or cicuit
-        """
         if self.is_empty:
             return (None, [])
-
         if self.is_directed:
             if not all(
                 abs(self.in_degree(u) - self.out_degree(u)) <= 1 for u in self.vertices
             ):
                 return (None, [])
-
             starts = [
                 u for u in self.vertices if self.out_degree(u) == self.in_degree(u) + 1
             ]
             ends = [
                 u for u in self.vertices if self.in_degree(u) == self.out_degree(u) + 1
             ]
-
             if len(starts) == 1 and len(ends) == 1:
-                type = "path"
+                euler_type = "path"
                 start = starts[0]
             elif len(starts) == 0 and len(ends) == 0:
-                type = "circuit"
-                start = next(
-                    (u for u in self.vertices if self.out_degree(u) > 0), starts[0]
-                )
+                euler_type = "circuit"
+                start = next((u for u in self.vertices if self.out_degree(u) > 0), None)
             else:
                 return (None, [])
-
-            res = []
-            remain = {v: list(self.adj_list[v]) for v in self.vertices}
-            stack = [start]
-
-            while stack:
-                cur = stack[-1]
-
-                if remain[cur]:
-                    u = remain[cur].pop()
-                    stack.append(u)
-                else:
-                    res.append(stack.pop())
-
-            res.reverse()
-
-            if (type == "path" and len(res) == self.num_vertices) or (
-                type == "circuit" and len(res) == self.num_vertices + 1
-            ):
-                return (type, res)
         else:
             odd_degree_vertices = [u for u in self.vertices if self.degree(u) % 2 == 1]
             if len(odd_degree_vertices) == 2:
-                type = "path"
-                start = self.vertices[0]
+                euler_type = "path"
+                start = odd_degree_vertices[0]
             elif len(odd_degree_vertices) == 0:
-                type = "circuit"
+                euler_type = "circuit"
                 start = next((u for u in self.vertices if self.degree(u) > 0), None)
             else:
                 return (None, [])
-
-            res = []
-            remain = {v: list(self.adj_list[v]) for v in self.vertices}
-            stack = [start]
-
-            while stack:
-                cur = stack[-1]
-
-                if remain[cur]:
-                    u = remain[cur].pop()
+        if start is None:
+            return (None, [])
+        res = []
+        remain = {v: list(self.adj_list.get(v, [])) for v in self.vertices}
+        stack = [start]
+        while stack:
+            cur = stack[-1]
+            if remain[cur]:
+                u = remain[cur].pop()
+                if not self.is_directed:
                     remain[u].remove(cur)
-                    stack.append(u)
-                else:
-                    res.append(stack.pop())
-
-            res.reverse()
-
-            if (type == "path" and len(res) == self.num_vertices) or (
-                type == "circuit" and len(res) == self.num_vertices + 1
-            ):
-                return (type, res)
-
+                stack.append(u)
+            else:
+                res.append(stack.pop())
+        res.reverse()
+        if len(res) == self.num_edges + 1:
+            return (euler_type, res)
         return (None, [])
-
-
-if __name__ == "__main__":
-    SAMPLE_ADJ_LIST = {1: [2, 3], 2: [1, 3], 3: [1, 2]}
-    g = Graph(SAMPLE_ADJ_LIST)
-
-    print(f"Number of connected components: {g.num_connected_components}")
-    print(g.euler_path_circuit)
