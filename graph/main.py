@@ -1,17 +1,21 @@
 from graph import Graph
+from utils.minimum_spanning_tree import find_mst
 from utils.path import dijkstra, find_path
 from weight_graph import WeightGraph
 
 if __name__ == "__main__":
     # SAMPLE_ADJ_LIST = {1: [2, 3], 2: [], 3: [4, 5], 4: [], 5: []}
     # g = Graph(SAMPLE_ADJ_LIST)
-
     # _, path = find_path(g, 1, 5, "bfs")
     # print(path)
+
+    # SAMPLE_EDGES_LIST = [(1, 2, 1), (2, 5, 4), (1, 5, 7)]
+    # g = WeightGraph(SAMPLE_EDGES_LIST)
+    # start, end = 1, 5
+    # cost, path = dijkstra(g, start, end)
+    # print(f"The shortest path from {start} to {end}: {path} with cost {cost}")
 
     SAMPLE_EDGES_LIST = [(1, 2, 1), (2, 5, 4), (1, 5, 7)]
     g = WeightGraph(SAMPLE_EDGES_LIST)
 
-    start, end = 1, 5
-    cost, path = dijkstra(g, start, end)
-    print(f"The shortest path from {start} to {end}: {path} with cost {cost}")
+    print(find_mst(g, "prim"))
