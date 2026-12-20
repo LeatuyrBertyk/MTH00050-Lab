@@ -1,5 +1,5 @@
 from network.network import Network
-from network.utils.max_flow import max_flow
+from network.utils.max_flow_min_cut import max_flow, min_cut
 
 if __name__ == "__main__":
     edge_list = [
@@ -18,3 +18,4 @@ if __name__ == "__main__":
     network = Network(edge_list)
 
     print(f"Max-flow: {max_flow(network, source, sink)}")
+    print(f"Min-cut: {min_cut(network, source, sink)}")

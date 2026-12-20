@@ -12,12 +12,12 @@ class Network:
             return
 
         self.is_empty = False
-        self.edge_list = edge_list
-        self.num_edges = len(self.edge_list)
+        self.edges = edge_list
+        self.num_edges = len(self.edges)
         self.adj_list = defaultdict(list)
 
         seen_vertices = set()
-        for u, v, w in self.edge_list:
+        for u, v, w in self.edges:
             self.adj_list[u].append((v, w))
 
             seen_vertices.add(u)
@@ -28,5 +28,5 @@ class Network:
 
         index = {v: idx for idx, v in enumerate(self.vertices)}
         self.adj_matrix = [[0] * self.num_vertices for _ in range(self.num_vertices)]
-        for u, v, w in self.edge_list:
+        for u, v, w in self.edges:
             self.adj_matrix[index[u]][index[v]] = w
