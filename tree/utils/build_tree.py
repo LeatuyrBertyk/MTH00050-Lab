@@ -2,7 +2,7 @@
 This file contains functions to re-construct a tree when exactly two methods in in_order, pre_order, post_order are given.
 """
 
-from tree import BST
+from tree.tree import BST
 
 
 def in_pre(in_order: list, pre_order: list):

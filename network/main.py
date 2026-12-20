@@ -1,5 +1,5 @@
-from network import Network
-from utils.max_flow import max_flow
+from network.network import Network
+from network.utils.max_flow import max_flow
 
 if __name__ == "__main__":
     edge_list = [

@@ -5,8 +5,8 @@ Find path from one vertex to another
 import heapq
 from collections import deque
 
-from graph import Graph
-from weight_graph import WeightGraph
+from graph.graph import Graph
+from graph.weight_graph import WeightGraph
 
 
 def find_path(graph: Graph, start: int, end: int, method="bfs") -> tuple[bool, list]:

@@ -1,7 +1,7 @@
-from graph import Graph
-from utils.minimum_spanning_tree import find_mst
-from utils.path import dijkstra, find_path
-from weight_graph import WeightGraph
+from graph.graph import Graph
+from graph.utils.minimum_spanning_tree import find_mst
+from graph.utils.path import dijkstra, find_path
+from graph.weight_graph import WeightGraph
 
 if __name__ == "__main__":
     # SAMPLE_ADJ_LIST = {1: [2, 3], 2: [], 3: [4, 5], 4: [], 5: []}

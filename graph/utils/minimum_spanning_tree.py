@@ -4,7 +4,7 @@ Find Minimum-spanning-tree (MST) by Prim and Kruskal algorithm
 
 import heapq
 
-from weight_graph import WeightGraph
+from graph.weight_graph import WeightGraph
 
 
 def find_mst(

@@ -4,7 +4,7 @@ Max-flow Min-cur problem solving with Ford-Fulkerson and Edmons-Karp algorithm
 
 from collections import deque
 
-from network import Network
+from network.network import Network
 
 
 def max_flow(network: Network, s: int, t: int, method="ford-fulkerson") -> float:
