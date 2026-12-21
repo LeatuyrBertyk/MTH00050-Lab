@@ -1,4 +1,4 @@
-# MTH00050-Lab — Combinatorial Mathematics
+# MTH00050-Lab - Combinatorial Mathematics
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 ![Dependencies](<https://img.shields.io/badge/Runtime%20Dependencies-None%20(stdlib)-brightgreen>)
@@ -14,20 +14,20 @@ Clean, pure-Python implementations and unit tests for **Graph**, **Binary Search
 
 ## Table of contents
 
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
 - [Usage & Testing](#usage--testing)
-- [Algorithm Complexity Overview](#algorithm-complexity-overview)
-- [API Reference (Function Prototypes & Details)](#api-reference-function-prototypes--details)
-    - [1. Graph Module (`graph`)](#1-graph-module-graph)
+- [Algorithm complexity overview](#algorithm-complexity-overview)
+- [API reference (Function prototypes & Details)](#api-reference-function-prototypes--details)
+    - [1. Graph module (`graph`)](#1-graph-module-graph)
         - [`Graph`](#class-graph)
         - [`WeightGraph`](#class-weightgraph)
-        - [Path Finding (`graph.utils.path`)](#path-finding-graphutilspath)
+        - [Path finding (`graph.utils.path`)](#path-finding-graphutilspath)
         - [Minimum Spanning Tree (`graph.utils.minimum_spanning_tree`)](#minimum-spanning-tree-graphutilsminimum_spanning_tree)
-    - [2. Binary Search Tree Module (`bst`)](#2-binary-search-tree-module-bst)
+    - [2. Binary Search Tree module (`bst`)](#2-binary-search-tree-module-bst)
         - [`BST`](#class-bst)
         - [BST Reconstruction (`bst.utils.build_tree`)](#bst-reconstruction-bstutilsbuild_tree)
-    - [3. Flow Network Module (`network`)](#3-flow-network-module-network)
+    - [3. Flow Network module (`network`)](#3-flow-network-module-network)
         - [`Network`](#class-network)
         - [Max-Flow & Min-Cut (`network.utils.max_flow_min_cut`)](#max-flow--min-cut-networkutilsmax_flow_min_cut)
 
@@ -586,11 +586,11 @@ def min_cut(
 ) -> list[tuple[Any, Any, float]]
 ```
 
-Finds a minimum $s$-$t$ cut by applying the **Max-Flow Min-Cut Theorem** (Edmonds-Karp).
+Finds a minimum $s$ - $t$ cut by applying the **Max-Flow Min-Cut Theorem** (Edmonds-Karp).
 
 - **Details:** Saturates the network using Edmonds-Karp, finds the set $S$ of vertices still reachable from `s` in the final residual graph, and returns all original edges $(u, v, w)$ crossing from $u \in S$ to $v \notin S$. The sum of capacities of the returned edges equals `max_flow(network, s, t)`.
 - **Parameters:**
     - `network` (`Network`): Directed flow network.
     - `s` (`Any`): Source vertex.
     - `t` (`Any`): Sink vertex.
-- **Returns:** List of `(u, v, capacity)` edges forming a minimum $s$-$t$ cut, or `[]` if the network is empty, `s == t`, or either vertex is absent.
+- **Returns:** List of `(u, v, capacity)` edges forming a minimum $s$ - $t$ cut, or `[]` if the network is empty, `s == t`, or either vertex is absent.
