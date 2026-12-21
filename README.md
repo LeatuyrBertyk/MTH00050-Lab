@@ -27,7 +27,7 @@ MTH00050-Lab/
 │   ├── utils/
 │   │   └── build_tree.py             # BST reconstruction utilities
 │   ├── main.py                       # Entry point for tree module
-│   └── tree.py                       # BST implementation
+│   └── binary_search_tree.py         # BST implementation
 ├── .gitignore
 └── README.md
 ```
