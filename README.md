@@ -25,9 +25,9 @@ MTH00050-Lab/
 │   └── network.py                    # Flow network implementation
 ├── tree/
 │   ├── utils/
-│   │   └── build_tree.py             # Binary tree reconstruction utilities
+│   │   └── build_tree.py             # BST reconstruction utilities
 │   ├── main.py                       # Entry point for tree module
-│   └── tree.py                       # Tree / BST implementation
+│   └── tree.py                       # BST implementation
 ├── .gitignore
 └── README.md
 ```

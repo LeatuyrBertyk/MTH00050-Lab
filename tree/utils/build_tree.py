@@ -2,7 +2,7 @@
 Re-construct the BST when knowing two in three traversal methods in-order, pre-order, and psot-order.
 """
 
-from tree.tree import BST
+from tree.binary_search_tree import BST
 
 
 def in_pre(in_order: list, pre_order: list):
