@@ -1,97 +1,129 @@
-"""
-Non-weighted Graph class declaration.
-"""
+"""Unweighted graph data structure and structural analysis methods."""
+
+from __future__ import annotations
 
 from collections import deque
+from typing import Any, Literal
 
 
 class Graph:
-    def __init__(self, adj_list=None):
-        """
-        Attributes:
-            - is_empty:     Check if the graph is empty
-            - adj_list:     Adjacent list
-            - vertices:     Vertice set
-            - num_vertices: Quantity of vertice set
-            - adj_matrix:   Adjacent matrix
-            - is_directed:  Check if the graph is directed or not
-            - edges:        List of edges
-            - num_edges:    Number of edges
-            - leaves:       Leave set
-            - isolated:     Isolated vertice set
+    """Representation of an unweighted graph (directed or undirected).
+
+    Attributes:
+        is_empty: Whether the graph contains no vertices.
+        adj_list: Adjacency list mapping each vertex to its neighbor list.
+        vertices: Ordered list of vertices in the graph.
+        num_vertices: Total number of vertices ``|V|``.
+        adj_matrix: ``|V| x |V|`` binary adjacency matrix.
+        is_directed: ``True`` if the adjacency matrix is asymmetric.
+        edges: List of unique edges (``(u, v)`` if directed, ``frozenset({u, v})``
+            if undirected).
+        num_edges: Total number of unique edges ``|E|``.
+        leaves: Vertices with adjacency list length equal to 1.
+        isolated: Vertices with adjacency list length equal to 0.
+    """
+
+    def __init__(self, adj_list: dict[Any, list[Any]] | None = None) -> None:
+        """Initialize a Graph from an adjacency list.
+
+        Args:
+            adj_list: Mapping from each vertex to a list of adjacent vertices.
+                If ``None`` or empty, creates an empty graph.
         """
         if not adj_list:
-            self.is_empty = True
+            self.is_empty: bool = True
+            self.adj_list: dict[Any, list[Any]] = {}
+            self.vertices: list[Any] = []
+            self.num_vertices: int = 0
+            self.adj_matrix: list[list[int]] = []
+            self.is_directed: bool = False
+            self.edges: list[tuple[Any, Any] | frozenset[Any]] = []
+            self.num_edges: int = 0
+            self.leaves: list[Any] = []
+            self.isolated: list[Any] = []
             return
 
         self.is_empty = False
-        self.adj_list = adj_list
-        self.vertices = list(adj_list)
+        self.adj_list = {u: list(neighbors) for u, neighbors in adj_list.items()}
+        for neighbors in list(self.adj_list.values()):
+            for v in neighbors:
+                if v not in self.adj_list:
+                    self.adj_list[v] = []
+
+        self.vertices = list(self.adj_list)
         self.num_vertices = len(self.vertices)
 
-        index = {vertices: idx for idx, vertices in enumerate(self.vertices)}
+        index = {vertex: idx for idx, vertex in enumerate(self.vertices)}
         self.adj_matrix = [[0] * self.num_vertices for _ in range(self.num_vertices)]
         for u in self.vertices:
-            for v in self.adj_list.get(u, []):
+            for v in self.adj_list[u]:
                 self.adj_matrix[index[u]][index[v]] = 1
 
-        self.is_directed = False
-        for i in range(self.num_vertices):
-            for j in range(self.num_vertices):
-                if self.adj_matrix[i][j] != self.adj_matrix[j][i]:
-                    self.is_directed = True
-                    break
+        self.is_directed = any(
+            self.adj_matrix[i][j] != self.adj_matrix[j][i]
+            for i in range(self.num_vertices)
+            for j in range(i + 1, self.num_vertices)
+        )
 
         self.edges = []
-        seen_edges = set()
+        seen_edges: set[tuple[Any, Any] | frozenset[Any]] = set()
         for u in self.vertices:
-            for v in self.adj_list.get(u, []):
-                edge = (u, v) if self.is_directed else frozenset((u, v))
-
+            for v in self.adj_list[u]:
+                edge: tuple[Any, Any] | frozenset[Any] = (
+                    (u, v) if self.is_directed else frozenset((u, v))
+                )
                 if edge not in seen_edges:
                     self.edges.append(edge)
                     seen_edges.add(edge)
+
         self.num_edges = len(self.edges)
         self.leaves = [u for u in self.vertices if len(self.adj_list[u]) == 1]
         self.isolated = [u for u in self.vertices if len(self.adj_list[u]) == 0]
 
-    def degree(self, u: int) -> int:
-        """
-        The degree of vertice.
-        """
-        if self.is_empty or u not in self.vertices:
-            return 0
+    def degree(self, u: Any) -> int:
+        """Return the degree of vertex ``u`` (out-degree if directed).
 
+        Args:
+            u: Target vertex.
+
+        Returns:
+            Degree of ``u``, or ``0`` if the graph is empty or ``u`` is absent.
+        """
+        if self.is_empty or u not in self.adj_list:
+            return 0
         return len(self.adj_list[u])
 
-    def in_degree(self, u: int) -> int:
+    def in_degree(self, u: Any) -> int:
+        """Return the in-degree of vertex ``u`` in a directed graph.
+
+        Args:
+            u: Target vertex.
+
+        Returns:
+            Number of incoming edges to ``u``, or ``0`` if the graph is empty,
+            undirected, or does not contain ``u``.
         """
-        The in-degree of vertice in case of the graph is directed.
-        """
-        if self.is_empty or u not in self.vertices or not self.is_directed:
+        if self.is_empty or u not in self.adj_list or not self.is_directed:
             return 0
+        return sum(1 for v in self.vertices if u in self.adj_list[v])
 
-        res = 0
-        for v in self.vertices:
-            if u in self.adj_list[v]:
-                res += 1
+    def out_degree(self, u: Any) -> int:
+        """Return the out-degree of vertex ``u`` in a directed graph.
 
-        return res
+        Args:
+            u: Target vertex.
 
-    def out_degree(self, u: int) -> int:
+        Returns:
+            Number of outgoing edges from ``u``, or ``0`` if the graph is empty,
+            undirected, or does not contain ``u``.
         """
-        The out-degree of vertice in case of the graph is directed.
-        """
-        if self.is_empty or u not in self.vertices or not self.is_directed:
+        if self.is_empty or u not in self.adj_list or not self.is_directed:
             return 0
-
         return len(self.adj_list[u])
 
     @property
-    def is_completed(self) -> bool:
-        """
-        Check if the graph is completed.
-        """
+    def is_complete(self) -> bool:
+        """Return ``True`` if every pair of distinct vertices is adjacent (``K_n``)."""
         if self.is_empty:
             return False
 
@@ -99,14 +131,11 @@ class Graph:
             for j in range(self.num_vertices):
                 if i != j and self.adj_matrix[i][j] != 1:
                     return False
-
         return True
 
     @property
     def is_circular(self) -> bool:
-        """
-        Check if the graph is circular.
-        """
+        """Return ``True`` if the graph forms a single cycle (``C_n``)."""
         if self.is_empty:
             return False
 
@@ -114,54 +143,55 @@ class Graph:
             if not all(len(self.adj_list[u]) == 1 for u in self.vertices):
                 return False
         else:
-            if not all(len(self.adj_list[u]) == 2 for u in self.vertices):
+            if self.num_vertices < 3 or not all(
+                len(self.adj_list[u]) == 2 for u in self.vertices
+            ):
                 return False
 
         start = self.vertices[0]
         cur = start
         prev = None
 
-        num_vertices = self.num_vertices
-
-        for count in range(num_vertices):
-            nxt = next((u for u in self.adj_list[cur] if u != prev), None)
-
+        for count in range(self.num_vertices):
+            nxt = next(
+                (
+                    u
+                    for u in self.adj_list[cur]
+                    if (self.is_directed or u != prev)
+                ),
+                None,
+            )
             if nxt is None:
                 return False
 
             prev = cur
             cur = nxt
 
-            if count < num_vertices - 1 and cur == start:
+            if count < self.num_vertices - 1 and cur == start:
                 return False
 
         return cur == start
 
     @property
-    def is_start(self) -> bool:
-        """
-        Check if the graph is star.
-        """
+    def is_star(self) -> bool:
+        """Return ``True`` if the undirected graph is a star graph (``S_n``)."""
         if self.is_empty or self.is_directed or self.num_vertices <= 1:
             return False
 
         if self.num_vertices == 2 and self.num_edges == 1:
             return True
 
-        center = [
+        centers = [
             u for u in self.vertices if len(self.adj_list[u]) == self.num_vertices - 1
         ]
-
         leaves = [u for u in self.vertices if len(self.adj_list[u]) == 1]
 
-        return len(center) == 1 and len(leaves) == self.num_vertices - 1
+        return len(centers) == 1 and len(leaves) == self.num_vertices - 1
 
     @property
     def is_wheel(self) -> bool:
-        """
-        Check is the graph is a wheel.
-        """
-        if self.is_empty or self.is_directed or self.num_vertices < 3:
+        """Return ``True`` if the undirected graph is a wheel graph (``W_n``)."""
+        if self.is_empty or self.is_directed or self.num_vertices < 4:
             return False
 
         hubs = [
@@ -169,65 +199,59 @@ class Graph:
         ]
         rims = [u for u in self.vertices if len(self.adj_list[u]) == 3]
 
-        # Note: need to handle the case self.num_vertices == 4
-
         if self.num_vertices == 4:
             if len(hubs) != 4:
                 return False
-
             hub = self.vertices[0]
             start = self.vertices[1]
-            rims_len = 3
+            rim_len = 3
         else:
             if len(hubs) != 1 or len(rims) != self.num_vertices - 1:
                 return False
             hub = hubs[0]
             start = rims[0]
-            rims_len = len(rims)
+            rim_len = len(rims)
 
         cur = start
         prev = None
 
-        for count in range(rims_len):
-            nxt = next((u for u in self.adj_list[cur] if u != prev and u != hub), None)
+        for count in range(rim_len):
+            nxt = next(
+                (u for u in self.adj_list[cur] if u != prev and u != hub),
+                None,
+            )
+            if nxt is None:
+                return False
 
             prev = cur
             cur = nxt
 
-            if count < rims_len - 1 and cur == start:
+            if count < rim_len - 1 and cur == start:
                 return False
 
         return cur == start
 
     @property
     def is_connected(self) -> bool:
-        """
-        Check is the graph is connected.
-        """
+        """Return ``True`` if all vertices are reachable from the first vertex."""
         if self.is_empty:
             return False
 
-        visited = set()
-        queue = deque([self.vertices[0]])
+        start = self.vertices[0]
+        visited = {start}
+        queue = deque([start])
 
         while queue:
             u = queue.popleft()
-            visited.add(u)
-
-            for v in self.adj_list.get(u, []):
+            for v in self.adj_list[u]:
                 if v not in visited:
+                    visited.add(v)
                     queue.append(v)
 
         return len(visited) == self.num_vertices
 
-    @property
-    def is_bipartite(self) -> bool:
-        """
-        Check is the graph is bipartite.
-        """
-        if self.is_empty:
-            return False
-
+    def _bipartite_coloring(self) -> dict[Any, int] | None:
+        """Attempt 2-coloring via BFS; return color map or ``None`` if not bipartite."""
         color = {v: -1 for v in self.vertices}
 
         for u in self.vertices:
@@ -239,42 +263,32 @@ class Graph:
 
             while queue:
                 cur = queue.popleft()
-                for v in self.adj_list.get(cur, []):
+                for v in self.adj_list[cur]:
                     if color[v] != -1:
                         if color[v] == color[cur]:
-                            return False
+                            return None
                     else:
                         color[v] = 1 - color[cur]
                         queue.append(v)
 
-        return True
+        return color
+
+    @property
+    def is_bipartite(self) -> bool:
+        """Return ``True`` if the graph is 2-colorable (bipartite)."""
+        if self.is_empty:
+            return False
+        return self._bipartite_coloring() is not None
 
     @property
     def is_complete_bipartite(self) -> bool:
-        """
-        Check if the graph is complete bipartite.
-        """
-        if self.is_empty:
+        """Return ``True`` if the undirected graph is complete bipartite ``K_{m,n}``."""
+        if self.is_empty or self.is_directed:
             return False
 
-        color = {v: -1 for v in self.vertices}
-
-        for u in self.vertices:
-            if color[u] != -1:
-                continue
-
-            color[u] = 0
-            queue = deque([u])
-
-            while queue:
-                cur = queue.popleft()
-                for v in self.adj_list.get(cur, []):
-                    if color[v] != -1:
-                        if color[v] == color[cur]:
-                            return False
-                    else:
-                        color[v] = 1 - color[cur]
-                        queue.append(v)
+        color = self._bipartite_coloring()
+        if color is None:
+            return False
 
         left = [u for u in self.vertices if color[u] == 0]
         right = [u for u in self.vertices if color[u] == 1]
@@ -282,84 +296,94 @@ class Graph:
         if not left or not right:
             return False
 
-        return all((v in self.adj_list[u] for v in right) for u in left)
+        return all(v in self.adj_list[u] for u in left for v in right)
 
     @property
     def num_connected_components(self) -> int:
-        """
-        Count number of connected components in the graph.
-        """
+        """Return the number of connected components in the graph."""
         if self.is_empty:
             return 0
 
-        res = 0
+        components = 0
         visited = {v: False for v in self.vertices}
 
         for u in self.vertices:
-            if visited[u] is True:
+            if visited[u]:
                 continue
 
-            res += 1
+            components += 1
+            visited[u] = True
             queue = deque([u])
 
             while queue:
                 cur = queue.popleft()
-                for v in self.adj_list.get(cur, []):
-                    if visited[v] == False:
+                for v in self.adj_list[cur]:
+                    if not visited[v]:
                         visited[v] = True
                         queue.append(v)
 
-        return res
+        return components
 
-    def traverse(self, start, method="bfs") -> list:
+    def traverse(
+        self, start: Any, method: Literal["bfs", "dfs"] = "bfs"
+    ) -> list[Any]:
+        """Traverse the graph starting from ``start`` using BFS or DFS.
+
+        Args:
+            start: Starting vertex.
+            method: Traversal strategy, either ``"bfs"`` or ``"dfs"``.
+
+        Returns:
+            Ordered list of visited vertices, or ``[]`` if inputs are invalid.
         """
-        Traverse the graph with method is either 'bfs' or 'dfs'.
-        """
-        if self.is_empty or start not in self.vertices or method not in ("dfs", "bfs"):
+        if self.is_empty or start not in self.adj_list or method not in ("dfs", "bfs"):
             return []
 
-        res = []
+        res: list[Any] = []
         visited = {start}
 
         if method == "bfs":
             queue = deque([start])
-
             while queue:
                 cur = queue.popleft()
                 res.append(cur)
-
-                for v in self.adj_list.get(cur, []):
-                    if v in visited:
-                        continue
-
-                    queue.append(v)
-                    visited.add(v)
-        elif method == "dfs":
+                for v in self.adj_list[cur]:
+                    if v not in visited:
+                        visited.add(v)
+                        queue.append(v)
+        else:
             stack = [start]
-
             while stack:
                 cur = stack.pop()
                 res.append(cur)
-
-                for v in self.adj_list.get(cur, []):
-                    if v in visited:
-                        continue
-
-                    stack.append(v)
-                    visited.add(v)
+                for v in self.adj_list[cur]:
+                    if v not in visited:
+                        visited.add(v)
+                        stack.append(v)
 
         return res
 
-    @property
-    def euler_path_circuit(self) -> tuple[str | None, list]:
+    def euler_path_circuit(
+        self, method: Literal["hierholzer"] = "hierholzer"
+    ) -> tuple[Literal["path", "circuit"] | None, list[Any]]:
+        """Find an Eulerian path or circuit using Hierholzer's algorithm.
+
+        Args:
+            method: Algorithm name (currently supports ``"hierholzer"``).
+
+        Returns:
+            Tuple ``(kind, trail)`` where ``kind`` is ``"path"``, ``"circuit"``,
+            or ``None`` if no Eulerian trail exists, and ``trail`` is the vertex
+            sequence (or ``[]``).
         """
-        Check if the graph has Euler path or circuit, and return it.
-        """
-        if self.is_empty:
+        if self.is_empty or method != "hierholzer":
             return (None, [])
+
+        euler_type: Literal["path", "circuit"]
         if self.is_directed:
             if not all(
-                abs(self.in_degree(u) - self.out_degree(u)) <= 1 for u in self.vertices
+                abs(self.in_degree(u) - self.out_degree(u)) <= 1
+                for u in self.vertices
             ):
                 return (None, [])
             starts = [
@@ -371,26 +395,29 @@ class Graph:
             if len(starts) == 1 and len(ends) == 1:
                 euler_type = "path"
                 start = starts[0]
-            elif len(starts) == 0 and len(ends) == 0:
+            elif not starts and not ends:
                 euler_type = "circuit"
                 start = next((u for u in self.vertices if self.out_degree(u) > 0), None)
             else:
                 return (None, [])
         else:
-            odd_degree_vertices = [u for u in self.vertices if self.degree(u) % 2 == 1]
-            if len(odd_degree_vertices) == 2:
+            odd_vertices = [u for u in self.vertices if self.degree(u) % 2 == 1]
+            if len(odd_vertices) == 2:
                 euler_type = "path"
-                start = odd_degree_vertices[0]
-            elif len(odd_degree_vertices) == 0:
+                start = odd_vertices[0]
+            elif not odd_vertices:
                 euler_type = "circuit"
                 start = next((u for u in self.vertices if self.degree(u) > 0), None)
             else:
                 return (None, [])
+
         if start is None:
             return (None, [])
-        res = []
-        remain = {v: list(self.adj_list.get(v, [])) for v in self.vertices}
+
+        res: list[Any] = []
+        remain = {v: list(self.adj_list[v]) for v in self.vertices}
         stack = [start]
+
         while stack:
             cur = stack[-1]
             if remain[cur]:
@@ -400,6 +427,7 @@ class Graph:
                 stack.append(u)
             else:
                 res.append(stack.pop())
+
         res.reverse()
         if len(res) == self.num_edges + 1:
             return (euler_type, res)
