@@ -1,11 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "mth00050-lab"
 version = "0.1.0"
-description = "Python implementations and tests for Graph, BST, and Flow Network algorithms (MTH00050 - Combinatorial Mathematics, HCMUS)."
+description = "Python implementations and unit tests for Graph, BST, and Flow Network algorithms (MTH00050 - Combinatorial Mathematics, HCMUS)."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 authors = [
   { name = "LeatuyrBertyk", email = "phangialoc07@gmail.com" },
+]
+keywords = [
+  "combinatorial-mathematics",
+  "graph-theory",
+  "binary-search-tree",
+  "flow-network",
+  "algorithms",
+]
+classifiers = [
+  "Intended Audience :: Education",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Education",
+  "Topic :: Scientific/Engineering :: Mathematics",
 ]
 dependencies = []
 
@@ -15,9 +36,12 @@ dev = [
   "ruff>=0.4",
 ]
 
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+[project.urls]
+Repository = "https://github.com/LeatuyrBertyk/MTH00050-Lab"
+Issues = "https://github.com/LeatuyrBertyk/MTH00050-Lab/issues"
+
+[tool.setuptools.packages.find]
+include = ["graph*", "bst*", "network*"]
 
 [tool.pytest.ini_options]
 addopts = "-v"
@@ -26,10 +50,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
-
-[tool.setuptools.packages.find]
-include = ["graph*", "bst*", "network*"]

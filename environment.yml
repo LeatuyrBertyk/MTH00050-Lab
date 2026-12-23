@@ -1,9 +1,0 @@
-name: mth00050-lab
-channels:
-  - conda-forge
-  - defaults
-dependencies:
-  - python=3.11
-  - pytest>=7
-  - ruff
-  - pip

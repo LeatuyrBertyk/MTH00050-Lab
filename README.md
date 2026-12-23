@@ -1,9 +1,9 @@
 # MTH00050-Lab - Combinatorial Mathematics
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-![Dependencies](<https://img.shields.io/badge/Runtime%20Dependencies-None%20(stdlib)-brightgreen>)
-![Tests](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)
-![Code Style](https://img.shields.io/badge/Lint-ruff-D7FF64?logo=ruff&logoColor=black)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Dependencies](https://img.shields.io/badge/Dependencies-None%20%28stdlib%29-brightgreen)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![Lint](https://img.shields.io/badge/Lint-ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
 
 Clean, pure-Python implementations and unit tests for **Graph**, **Binary Search Tree (BST)**, and **Flow Network** data structures and algorithms, prepared for the **MTH00050 - Combinatorial Mathematics** course at **HCMUS**.
 
@@ -16,20 +16,20 @@ Clean, pure-Python implementations and unit tests for **Graph**, **Binary Search
 
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
-- [Usage & Testing](#usage--testing)
+- [Usage and testing](#usage-and-testing)
 - [Algorithm complexity overview](#algorithm-complexity-overview)
-- [API reference (Function prototypes & Details)](#api-reference-function-prototypes--details)
-    - [1. Graph module (`graph`)](#1-graph-module-graph)
-        - [`Graph`](#class-graph)
-        - [`WeightGraph`](#class-weightgraph)
-        - [Path finding (`graph.utils.path`)](#path-finding-graphutilspath)
-        - [Minimum Spanning Tree (`graph.utils.minimum_spanning_tree`)](#minimum-spanning-tree-graphutilsminimum_spanning_tree)
-    - [2. Binary Search Tree module (`bst`)](#2-binary-search-tree-module-bst)
-        - [`BST`](#class-bst)
-        - [BST Reconstruction (`bst.utils.build_tree`)](#bst-reconstruction-bstutilsbuild_tree)
-    - [3. Flow Network module (`network`)](#3-flow-network-module-network)
-        - [`Network`](#class-network)
-        - [Max-Flow & Min-Cut (`network.utils.max_flow_min_cut`)](#max-flow--min-cut-networkutilsmax_flow_min_cut)
+- [API reference](#api-reference)
+  - [1. Graph module (`graph`)](#1-graph-module-graph)
+    - [Class `Graph`](#class-graph)
+    - [Class `WeightGraph`](#class-weightgraph)
+    - [Path finding (`graph.utils.path`)](#path-finding-graphutilspath)
+    - [Minimum spanning tree (`graph.utils.minimum_spanning_tree`)](#minimum-spanning-tree-graphutilsminimum_spanning_tree)
+  - [2. Binary search tree module (`bst`)](#2-binary-search-tree-module-bst)
+    - [Class `BST`](#class-bst)
+    - [BST reconstruction (`bst.utils.build_tree`)](#bst-reconstruction-bstutilsbuild_tree)
+  - [3. Flow network module (`network`)](#3-flow-network-module-network)
+    - [Class `Network`](#class-network)
+    - [Max-flow and min-cut (`network.utils.max_flow_min_cut`)](#max-flow-and-min-cut-networkutilsmax_flow_min_cut)
 
 ---
 
@@ -65,9 +65,7 @@ MTH00050-Lab/
 │   ├── test_graph.py                 # Unit tests for Graph, paths, and MST
 │   └── test_network.py               # Unit tests for Network, max-flow, and min-cut
 ├── .gitignore
-├── environment.yml                   # Conda environment specification
-├── pyproject.toml                    # Project metadata, pytest & ruff configuration
-├── requirements.txt                  # Development dependencies
+├── pyproject.toml                    # Project metadata, dependencies, pytest & ruff config
 └── README.md
 ```
 
@@ -82,32 +80,46 @@ git clone https://github.com/LeatuyrBertyk/MTH00050-Lab.git
 cd MTH00050-Lab
 ```
 
-Core modules require **Python 3.11+** and rely strictly on the Python standard library. To set up a development/testing environment, use **one** of the following:
+All packaging metadata and optional development dependencies are managed solely in [`pyproject.toml`](pyproject.toml). Core modules require **Python 3.10+** and use only the Python standard library (zero runtime dependencies).
+
+Set up a local environment with **one** of the following:
 
 <details open>
-<summary><b>Conda</b></summary>
+<summary><b>pip / venv (Recommended)</b></summary>
 
 ```bash
-conda env create -f environment.yml
-conda activate mth00050-lab
+python -m venv .venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"           # Use `pip install -e .` for runtime only
 ```
 
 </details>
 
 <details>
-<summary><b>pip / venv</b></summary>
+<summary><b>uv</b></summary>
 
 ```bash
-python -m venv .venv
+uv venv
 source .venv/bin/activate         # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"           # or: pip install -r requirements.txt
+uv pip install -e ".[dev]"
+```
+
+</details>
+
+<details>
+<summary><b>Conda</b></summary>
+
+```bash
+conda create -n mth00050-lab python=3.11 -y
+conda activate mth00050-lab
+pip install -e ".[dev]"
 ```
 
 </details>
 
 ---
 
-## Usage & Testing
+## Usage and testing
 
 ### Run module demos
 
@@ -122,7 +134,7 @@ python -m bst.main
 python -m network.main
 ```
 
-### Run tests & Linter
+### Run tests and linter
 
 ```bash
 pytest
@@ -133,27 +145,27 @@ ruff check .
 
 ## Algorithm complexity overview
 
-| Module    | Function / Method                 | Algorithm / Technique                               | Time Complexity                                              |
-| :-------- | :-------------------------------- | :-------------------------------------------------- | :----------------------------------------------------------- |
-| `graph`   | `Graph.traverse`                  | BFS / Iterative DFS                                 | $O(V + E)$                                                   |
-| `graph`   | `Graph.euler_path_circuit`        | Hierholzer's algorithm                              | $O(V + E)$ (directed) / $O(V + E \cdot \Delta)$ (undirected) |
-| `graph`   | `find_path`                       | BFS / Iterative DFS                                 | $O(V + E)$                                                   |
-| `graph`   | `dijkstra`                        | Dijkstra (Binary Heap)                              | $O((V + E) \log V)$                                          |
-| `graph`   | `prim`                            | Prim (Binary Heap + Required edges)                 | $O((V + E) \log V)$                                          |
-| `graph`   | `kruskal`                         | Kruskal (DSU with Path compression & Union by size) | $O(E \log E)$                                                |
-| `bst`     | `BST.add`                         | Recursive BST Insertion                             | $O(h)$ ($O(\log n)$ balanced, $O(n)$ worst)                  |
-| `bst`     | `BST.traverse`                    | Recursive In/Pre/Post-order                         | $O(n)$                                                       |
-| `bst`     | `in_pre` / `in_post`              | Hash-indexed Divide & Conquer                       | $O(n)$                                                       |
-| `bst`     | `pre_post`                        | Sort keys + `in_post`                               | $O(n \log n)$                                                |
-| `network` | `max_flow(..., "ford-fulkerson")` | Ford-Fulkerson (DFS Augmenting paths)               | $O(E \cdot                                                   | f^* | )$  |
-| `network` | `max_flow(..., "edmonds-karp")`   | Edmonds-Karp (BFS Shortest Augmenting paths)        | $O(V E^2)$                                                   |
-| `network` | `min_cut`                         | Edmonds-Karp + Residual reachability BFS            | $O(V E^2)$                                                   |
+| Module    | Function / Method                 | Algorithm / Technique                             | Time Complexity                                              |
+| :-------- | :-------------------------------- | :------------------------------------------------ | :----------------------------------------------------------- |
+| `graph`   | `Graph.traverse`                  | BFS / Iterative DFS                               | $O(V + E)$                                                   |
+| `graph`   | `Graph.euler_path_circuit`        | Hierholzer's algorithm                            | $O(V + E)$ (directed) / $O(V + E \cdot \Delta)$ (undirected) |
+| `graph`   | `find_path`                       | BFS / Iterative DFS                               | $O(V + E)$                                                   |
+| `graph`   | `dijkstra`                        | Dijkstra (binary heap)                            | $O((V + E) \log V)$                                          |
+| `graph`   | `prim`                            | Prim (binary heap + required edges)               | $O((V + E) \log V)$                                          |
+| `graph`   | `kruskal`                         | Kruskal (DSU with path compression & union size)  | $O(E \log E)$                                                |
+| `bst`     | `BST.add`                         | Recursive BST insertion                           | $O(h)$ ($O(\log n)$ balanced, $O(n)$ worst)                  |
+| `bst`     | `BST.traverse`                    | Recursive in/pre/post-order                       | $O(n)$                                                       |
+| `bst`     | `in_pre` / `in_post`              | Hash-indexed divide and conquer                   | $O(n)$                                                       |
+| `bst`     | `pre_post`                        | Sort keys + `in_post`                             | $O(n \log n)$                                                |
+| `network` | `max_flow(..., "ford-fulkerson")` | Ford-Fulkerson (DFS augmenting paths)             | $O(E \cdot \lvert f^* \rvert)$                               |
+| `network` | `max_flow(..., "edmonds-karp")`   | Edmonds-Karp (BFS shortest augmenting paths)      | $O(V E^2)$                                                   |
+| `network` | `min_cut`                         | Edmonds-Karp + residual reachability BFS          | $O(V E^2)$                                                   |
 
 ---
 
-## API reference (Function prototypes & Details)
+## API reference
 
-All public classes and functions can be imported either from their defining submodules or directly from the top-level package (`from graph import ...`, `from bst import ...`, `from network import ...`).
+All public classes and functions can be imported either from their defining submodules or directly from the top-level packages (`from graph import ...`, `from bst import ...`, `from network import ...`).
 
 ---
 
@@ -169,7 +181,7 @@ class Graph:
 ```
 
 - **Parameters:**
-    - `adj_list` (`dict[Any, list[Any]] | None`, default `None`): Mapping from each vertex to its list of adjacent vertices. Neighbor vertices omitted from top-level keys are added automatically with empty neighbor lists. If `None` or empty, initializes an empty graph.
+  - `adj_list` (`dict[Any, list[Any]] | None`, default `None`): Mapping from each vertex to its list of adjacent vertices. Neighbor vertices omitted from top-level keys are added automatically with empty neighbor lists. If `None` or empty, initializes an empty graph.
 - **Attributes:**
 
 | Attribute      | Type                                      | Description                                                             |
@@ -177,11 +189,11 @@ class Graph:
 | `is_empty`     | `bool`                                    | `True` if the graph has no vertices.                                    |
 | `adj_list`     | `dict[Any, list[Any]]`                    | Defensive copy of the adjacency list.                                   |
 | `vertices`     | `list[Any]`                               | Ordered list of vertices in the graph.                                  |
-| `num_vertices` | `int`                                     | Number of vertices $\|V\|$.                                             |
-| `adj_matrix`   | `list[list[int]]`                         | $\|V\| \times \|V\|$ binary adjacency matrix.                           |
+| `num_vertices` | `int`                                     | Number of vertices $\lvert V \rvert$.                                   |
+| `adj_matrix`   | `list[list[int]]`                         | $\lvert V \rvert \times \lvert V \rvert$ binary adjacency matrix.       |
 | `is_directed`  | `bool`                                    | `True` if `adj_matrix` is asymmetric; `False` otherwise.                |
 | `edges`        | `list[tuple[Any, Any] \| frozenset[Any]]` | Unique edges (`(u, v)` if directed, `frozenset({u, v})` if undirected). |
-| `num_edges`    | `int`                                     | Number of unique edges $\|E\|$.                                         |
+| `num_edges`    | `int`                                     | Number of unique edges $\lvert E \rvert$.                               |
 | `leaves`       | `list[Any]`                               | Vertices whose adjacency list length equals `1`.                        |
 | `isolated`     | `list[Any]`                               | Vertices whose adjacency list length equals `0`.                        |
 
@@ -263,7 +275,7 @@ def num_connected_components(self) -> int
 
 Counts and returns the total number of connected components via BFS (`0` if the graph is empty).
 
-##### Traversal & Eulerian trail methods
+##### Traversal and Eulerian trail methods
 
 ```python
 def traverse(
@@ -276,8 +288,8 @@ def traverse(
 Traverses reachable vertices starting from `start`.
 
 - **Parameters:**
-    - `start` (`Any`): Starting vertex.
-    - `method` (`Literal["bfs", "dfs"]`, default `"bfs"`): `"bfs"` (queue-based Breadth-First Search) or `"dfs"` (stack-based Depth-First Search).
+  - `start` (`Any`): Starting vertex.
+  - `method` (`Literal["bfs", "dfs"]`, default `"bfs"`): `"bfs"` (queue-based Breadth-First Search) or `"dfs"` (stack-based Depth-First Search).
 - **Returns:** Ordered list of visited vertices, or `[]` if the graph is empty, `start` is absent, or `method` is invalid.
 
 ```python
@@ -290,11 +302,11 @@ def euler_path_circuit(
 Determines whether an Eulerian path or Eulerian circuit exists and constructs it using **Hierholzer's algorithm**.
 
 - **Parameters:**
-    - `method` (`Literal["hierholzer"]`, default `"hierholzer"`): Algorithm selector.
+  - `method` (`Literal["hierholzer"]`, default `"hierholzer"`): Algorithm selector.
 - **Returns:**
-    - `("circuit", trail)` if every vertex has even degree (undirected) or `in_degree == out_degree` (directed) and all edges are covered in one closed trail.
-    - `("path", trail)` if exactly 2 vertices have odd degree (undirected), or exactly one vertex has `out - in == 1` and one has `in - out == 1` (directed), covering all edges.
-    - `(None, [])` if no Eulerian trail/circuit exists or the graph is empty.
+  - `("circuit", trail)` if every vertex has even degree (undirected) or `in_degree == out_degree` (directed) and all edges are covered in one closed trail.
+  - `("path", trail)` if exactly 2 vertices have odd degree (undirected), or exactly one vertex has `out - in == 1` and one has `in - out == 1` (directed), covering all edges.
+  - `(None, [])` if no Eulerian trail/circuit exists or the graph is empty.
 
 ---
 
@@ -312,8 +324,8 @@ class WeightGraph:
 ```
 
 - **Parameters:**
-    - `edge_list` (`list[tuple[Any, Any, float]] | None`, default `None`): List of `(u, v, weight)` tuples.
-    - `directed` (`bool`, default `True`): If `True`, stores `(v, w)` only in `adj_list[u]`. If `False`, stores both `(u -> v)` and `(v -> u)` in `adj_list`.
+  - `edge_list` (`list[tuple[Any, Any, float]] | None`, default `None`): List of `(u, v, weight)` tuples.
+  - `directed` (`bool`, default `True`): If `True`, stores `(v, w)` only in `adj_list[u]`. If `False`, stores both `(u -> v)` and `(v -> u)` in `adj_list`.
 - **Attributes:**
 
 | Attribute         | Type                                        | Description                                   |
@@ -325,7 +337,7 @@ class WeightGraph:
 | `negative_weight` | `bool`                                      | `True` if any edge has `weight < 0`.          |
 | `adj_list`        | `defaultdict[Any, list[tuple[Any, float]]]` | Weighted adjacency list `u -> [(v, w), ...]`. |
 | `vertices`        | `list[Any]`                                 | Unique vertices in first-seen order.          |
-| `num_vertices`    | `int`                                       | Total number of unique vertices $\|V\|$.      |
+| `num_vertices`    | `int`                                       | Total number of unique vertices $\lvert V \rvert$. |
 
 ---
 
@@ -345,13 +357,13 @@ def find_path(
 Finds a path from `start` to `end` in an unweighted `Graph`.
 
 - **Parameters:**
-    - `graph` (`Graph`): Unweighted graph instance.
-    - `start` (`Any`): Source vertex.
-    - `end` (`Any`): Target vertex.
-    - `method` (`Literal["bfs", "dfs"]`, default `"bfs"`): `"bfs"` guarantees the minimum-hop shortest path; `"dfs"` returns a valid depth-first path.
+  - `graph` (`Graph`): Unweighted graph instance.
+  - `start` (`Any`): Source vertex.
+  - `end` (`Any`): Target vertex.
+  - `method` (`Literal["bfs", "dfs"]`, default `"bfs"`): `"bfs"` guarantees the minimum-hop shortest path; `"dfs"` returns a valid depth-first path.
 - **Returns:**
-    - `(True, path)` where `path` is the vertex list `[start, ..., end]` (returns `(True, [start])` when `start == end`).
-    - `(False, [])` if unreachable or inputs are invalid.
+  - `(True, path)` where `path` is the vertex list `[start, ..., end]` (returns `(True, [start])` when `start == end`).
+  - `(False, [])` if unreachable or inputs are invalid.
 
 ```python
 def dijkstra(
@@ -364,16 +376,16 @@ def dijkstra(
 Computes the minimum-weight path from `start` to `end` using **Dijkstra's algorithm** with a min-heap priority queue.
 
 - **Parameters:**
-    - `graph` (`WeightGraph`): Weighted graph with **non-negative** edge weights.
-    - `start` (`Any`): Source vertex.
-    - `end` (`Any`): Destination vertex.
+  - `graph` (`WeightGraph`): Weighted graph with **non-negative** edge weights.
+  - `start` (`Any`): Source vertex.
+  - `end` (`Any`): Destination vertex.
 - **Returns:**
-    - `(total_cost, path)` with `total_cost` as `float` and `path` as `[start, ..., end]`. Returns `(0.0, [start])` when `start == end`.
-    - `(None, [])` if `graph.is_empty`, `graph.negative_weight` is `True`, either endpoint is absent, or `end` is unreachable.
+  - `(total_cost, path)` with `total_cost` as `float` and `path` as `[start, ..., end]`. Returns `(0.0, [start])` when `start == end`.
+  - `(None, [])` if `graph.is_empty`, `graph.negative_weight` is `True`, either endpoint is absent, or `end` is unreachable.
 
 ---
 
-#### Minimum Spanning Tree (`graph.utils.minimum_spanning_tree`)
+#### Minimum spanning tree (`graph.utils.minimum_spanning_tree`)
 
 Defined in [`graph/utils/minimum_spanning_tree.py`](graph/utils/minimum_spanning_tree.py). All MST functions treat `graph.edges` as undirected and support optional `required_edges` constraints.
 
@@ -389,10 +401,10 @@ def find_mst(
 Unified dispatcher to compute a Minimum Spanning Tree via Kruskal's or Prim's algorithm.
 
 - **Parameters:**
-    - `graph` (`WeightGraph`): Input weighted graph.
-    - `method` (`Literal["kruskal", "prim"]`, default `"kruskal"`): MST algorithm to invoke.
-    - `start` (`Any`, default `None`): Starting vertex for Prim's algorithm (defaults to `graph.vertices[0]`). Ignored by Kruskal.
-    - `required_edges` (`list[tuple[Any, Any]] | None`, default `None`): Undirected edge pairs `(u, v)` that must be included in the spanning tree.
+  - `graph` (`WeightGraph`): Input weighted graph.
+  - `method` (`Literal["kruskal", "prim"]`, default `"kruskal"`): MST algorithm to invoke.
+  - `start` (`Any`, default `None`): Starting vertex for Prim's algorithm (defaults to `graph.vertices[0]`). Ignored by Kruskal.
+  - `required_edges` (`list[tuple[Any, Any]] | None`, default `None`): Undirected edge pairs `(u, v)` that must be included in the spanning tree.
 - **Returns:** `(total_cost, mst_edges)` where each edge is `(u, v, weight)` with `u <= v`, or `(None, [])` if no valid spanning tree exists.
 
 ```python
@@ -407,9 +419,9 @@ Computes a Minimum Spanning Tree starting from `start` using **Prim's algorithm*
 
 - **Details:** Builds an undirected adjacency view from `graph.edges` (keeping the minimum weight for parallel edges). When `required_edges` is provided, verifies that every required edge exists and that they are acyclic, then prioritizes them ahead of regular edges in the heap while summing true edge weights.
 - **Parameters:**
-    - `graph` (`WeightGraph`): Input weighted graph.
-    - `start` (`Any`): Starting vertex.
-    - `required_edges` (`list[tuple[Any, Any]] | None`, default `None`): Edges forced into the MST.
+  - `graph` (`WeightGraph`): Input weighted graph.
+  - `start` (`Any`): Starting vertex.
+  - `required_edges` (`list[tuple[Any, Any]] | None`, default `None`): Edges forced into the MST.
 - **Returns:** `(total_cost, mst_edges)` or `(None, [])` if the graph is empty/disconnected, `start` is missing, or `required_edges` are invalid/cyclic.
 
 ```python
@@ -423,13 +435,13 @@ Computes a Minimum Spanning Tree using **Kruskal's algorithm** backed by a Disjo
 
 - **Details:** Pre-unites any `required_edges` before greedily processing remaining edges sorted by `(weight, u, v)`.
 - **Parameters:**
-    - `graph` (`WeightGraph`): Input weighted graph.
-    - `required_edges` (`list[tuple[Any, Any]] | None`, default `None`): Edges forced into the MST.
+  - `graph` (`WeightGraph`): Input weighted graph.
+  - `required_edges` (`list[tuple[Any, Any]] | None`, default `None`): Edges forced into the MST.
 - **Returns:** `(total_cost, mst_edges)` or `(None, [])` if the graph is empty/disconnected or `required_edges` cannot form part of a valid spanning tree.
 
 ---
 
-### 2. Binary Search Tree module (`bst`)
+### 2. Binary search tree module (`bst`)
 
 #### Class `BST`
 
@@ -446,9 +458,9 @@ class BST:
 ```
 
 - **Parameters / Attributes:**
-    - `val` (`Any`, default `None`): Node key (`None` denotes an empty tree).
-    - `left` (`BST | None`, default `None`): Left child subtree (keys strictly less than `val`).
-    - `right` (`BST | None`, default `None`): Right child subtree (keys strictly greater than `val`).
+  - `val` (`Any`, default `None`): Node key (`None` denotes an empty tree).
+  - `left` (`BST | None`, default `None`): Left child subtree (keys strictly less than `val`).
+  - `right` (`BST | None`, default `None`): Right child subtree (keys strictly greater than `val`).
 
 ```python
 def add(self, val: Any) -> None
@@ -457,7 +469,7 @@ def add(self, val: Any) -> None
 Inserts `val` into the BST while preserving the BST ordering invariant.
 
 - **Parameters:**
-    - `val` (`Any`): Comparable key to insert (`None` is ignored).
+  - `val` (`Any`): Comparable key to insert (`None` is ignored).
 - **Raises:** `ValueError` if `val` already exists in the tree.
 
 ```python
@@ -470,10 +482,10 @@ def traverse(
 Traverses the BST and returns the visited keys as a list.
 
 - **Parameters:**
-    - `method` (`Literal["in", "pre", "post"]`, default `"in"`):
-        - `"in"`: Left → Root → Right (sorted ascending order)
-        - `"pre"`: Root → Left → Right
-        - `"post"`: Left → Right → Root
+  - `method` (`Literal["in", "pre", "post"]`, default `"in"`):
+    - `"in"`: Left -> Root -> Right (sorted ascending order)
+    - `"pre"`: Root -> Left -> Right
+    - `"post"`: Left -> Right -> Root
 - **Returns:** List of node values (`[]` if the tree is empty).
 - **Raises:** `ValueError` if `method` is not one of `"in"`, `"pre"`, or `"post"`.
 
@@ -490,8 +502,8 @@ def in_pre(in_order: list[Any], pre_order: list[Any]) -> BST | None
 Reconstructs a `BST` from its **in-order** and **pre-order** traversal sequences.
 
 - **Parameters:**
-    - `in_order` (`list[Any]`): In-order sequence of unique keys.
-    - `pre_order` (`list[Any]`): Pre-order sequence of the same keys.
+  - `in_order` (`list[Any]`): In-order sequence of unique keys.
+  - `pre_order` (`list[Any]`): Pre-order sequence of the same keys.
 - **Returns:** Root `BST` node of the reconstructed tree.
 - **Raises:** `ValueError` if either sequence is empty, lengths differ, or elements are duplicated/mismatched.
 
@@ -502,8 +514,8 @@ def in_post(in_order: list[Any], post_order: list[Any]) -> BST | None
 Reconstructs a `BST` from its **in-order** and **post-order** traversal sequences.
 
 - **Parameters:**
-    - `in_order` (`list[Any]`): In-order sequence of unique keys.
-    - `post_order` (`list[Any]`): Post-order sequence of the same keys.
+  - `in_order` (`list[Any]`): In-order sequence of unique keys.
+  - `post_order` (`list[Any]`): Post-order sequence of the same keys.
 - **Returns:** Root `BST` node of the reconstructed tree.
 - **Raises:** `ValueError` if either sequence is empty, lengths differ, or elements are duplicated/mismatched.
 
@@ -515,14 +527,14 @@ Reconstructs a `BST` from its **pre-order** and **post-order** traversal sequenc
 
 - **Details:** Unlike general binary trees, a BST's in-order traversal is uniquely determined as `sorted(pre_order)`. This function derives `in_order` by sorting and delegates reconstruction to `in_post(in_order, post_order)`.
 - **Parameters:**
-    - `pre_order` (`list[Any]`): Pre-order sequence of unique comparable keys.
-    - `post_order` (`list[Any]`): Post-order sequence of the same keys.
+  - `pre_order` (`list[Any]`): Pre-order sequence of unique comparable keys.
+  - `post_order` (`list[Any]`): Post-order sequence of the same keys.
 - **Returns:** Root `BST` node of the reconstructed tree.
 - **Raises:** `ValueError` if either sequence is empty, lengths differ, or elements are duplicated/mismatched.
 
 ---
 
-### 3. Flow Network module (`network`)
+### 3. Flow network module (`network`)
 
 #### Class `Network`
 
@@ -537,24 +549,24 @@ class Network:
 ```
 
 - **Parameters:**
-    - `edge_list` (`list[tuple[Any, Any, float]] | None`, default `None`): Directed edges `(u, v, capacity)` where `capacity >= 0`. Parallel edges between the same `(u, v)` accumulate in `adj_matrix` and residual graphs.
+  - `edge_list` (`list[tuple[Any, Any, float]] | None`, default `None`): Directed edges `(u, v, capacity)` where `capacity >= 0`. Parallel edges between the same `(u, v)` accumulate in `adj_matrix` and residual graphs.
 - **Raises:** `ValueError` if any edge has a negative capacity (`capacity < 0`).
 - **Attributes:**
 
-| Attribute      | Type                                        | Description                                 |
-| :------------- | :------------------------------------------ | :------------------------------------------ |
-| `is_empty`     | `bool`                                      | `True` if `edge_list` is empty or `None`.   |
-| `edges`        | `list[tuple[Any, Any, float]]`              | Copy of directed capacitated edges.         |
-| `num_edges`    | `int`                                       | Total number of directed edges.             |
-| `adj_list`     | `defaultdict[Any, list[tuple[Any, float]]]` | Adjacency list `u -> [(v, capacity), ...]`. |
-| `vertices`     | `list[Any]`                                 | Unique vertices in first-seen order.        |
-| `num_vertices` | `int`                                       | Total number of unique vertices $\|V\|$.    |
-| `vertex_index` | `dict[Any, int]`                            | Mapping from vertex label to matrix index.  |
-| `adj_matrix`   | `list[list[float]]`                         | $\|V\| \times \|V\|$ capacity matrix.       |
+| Attribute      | Type                                        | Description                                        |
+| :------------- | :------------------------------------------ | :------------------------------------------------- |
+| `is_empty`     | `bool`                                      | `True` if `edge_list` is empty or `None`.          |
+| `edges`        | `list[tuple[Any, Any, float]]`              | Copy of directed capacitated edges.                |
+| `num_edges`    | `int`                                       | Total number of directed edges.                    |
+| `adj_list`     | `defaultdict[Any, list[tuple[Any, float]]]` | Adjacency list `u -> [(v, capacity), ...]`.        |
+| `vertices`     | `list[Any]`                                 | Unique vertices in first-seen order.               |
+| `num_vertices` | `int`                                       | Total number of unique vertices $\lvert V \rvert$. |
+| `vertex_index` | `dict[Any, int]`                            | Mapping from vertex label to matrix index.         |
+| `adj_matrix`   | `list[list[float]]`                         | $\lvert V \rvert \times \lvert V \rvert$ capacity matrix. |
 
 ---
 
-#### Max-Flow & Min-Cut (`network.utils.max_flow_min_cut`)
+#### Max-flow and min-cut (`network.utils.max_flow_min_cut`)
 
 Defined in [`network/utils/max_flow_min_cut.py`](network/utils/max_flow_min_cut.py).
 
@@ -570,12 +582,12 @@ def max_flow(
 Computes the maximum flow from source `s` to sink `t` in a flow network using residual graphs (with both forward and reverse residual edges).
 
 - **Parameters:**
-    - `network` (`Network`): Directed flow network.
-    - `s` (`Any`): Source vertex.
-    - `t` (`Any`): Sink vertex.
-    - `method` (`Literal["ford-fulkerson", "edmonds-karp"]`, default `"ford-fulkerson"`):
-        - `"ford-fulkerson"`: Finds augmenting paths via DFS.
-        - `"edmonds-karp"`: Finds shortest (minimum-edge) augmenting paths via BFS.
+  - `network` (`Network`): Directed flow network.
+  - `s` (`Any`): Source vertex.
+  - `t` (`Any`): Sink vertex.
+  - `method` (`Literal["ford-fulkerson", "edmonds-karp"]`, default `"ford-fulkerson"`):
+    - `"ford-fulkerson"`: Finds augmenting paths via DFS.
+    - `"edmonds-karp"`: Finds shortest (minimum-edge) augmenting paths via BFS.
 - **Returns:** Maximum flow value as `float`, or `0.0` if the network is empty, `s == t`, either vertex is absent, `method` is invalid, or `t` is unreachable from `s`.
 
 ```python
@@ -586,11 +598,11 @@ def min_cut(
 ) -> list[tuple[Any, Any, float]]
 ```
 
-Finds a minimum $s$ - $t$ cut by applying the **Max-Flow Min-Cut Theorem** (Edmonds-Karp).
+Finds a minimum $s$-$t$ cut by applying the **Max-Flow Min-Cut Theorem** (Edmonds-Karp).
 
 - **Details:** Saturates the network using Edmonds-Karp, finds the set $S$ of vertices still reachable from `s` in the final residual graph, and returns all original edges $(u, v, w)$ crossing from $u \in S$ to $v \notin S$. The sum of capacities of the returned edges equals `max_flow(network, s, t)`.
 - **Parameters:**
-    - `network` (`Network`): Directed flow network.
-    - `s` (`Any`): Source vertex.
-    - `t` (`Any`): Sink vertex.
-- **Returns:** List of `(u, v, capacity)` edges forming a minimum $s$ - $t$ cut, or `[]` if the network is empty, `s == t`, or either vertex is absent.
+  - `network` (`Network`): Directed flow network.
+  - `s` (`Any`): Source vertex.
+  - `t` (`Any`): Sink vertex.
+- **Returns:** List of `(u, v, capacity)` edges forming a minimum $s$-$t$ cut, or `[]` if the network is empty, `s == t`, or either vertex is absent.

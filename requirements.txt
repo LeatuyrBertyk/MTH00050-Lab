@@ -1,4 +1,0 @@
-# Core modules use only the Python standard library (zero runtime dependencies).
-# Development & testing dependencies:
-pytest>=7.0
-ruff>=0.4
