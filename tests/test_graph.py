@@ -1,5 +1,7 @@
 """Unit tests for the graph package (Graph, WeightGraph, paths, MST)."""
 
+from typing import Literal
+
 from graph import (
     Graph,
     WeightGraph,
@@ -26,6 +28,7 @@ class TestGraphProperties:
         assert g.num_connected_components == 0
         assert g.traverse(1) == []
         assert g.euler_path_circuit() == (None, [])
+        assert g.euler_path_circuit(method="fleury") == (None, [])
 
     def test_undirected_degrees_and_special_graphs(self) -> None:
         # Complete graph K4 (also Wheel W4)
@@ -105,22 +108,62 @@ class TestGraphProperties:
         assert g.traverse(1, "bfs") == [1, 2, 3]
         assert set(g.traverse(1, "dfs")) == {1, 2, 3}
 
-        kind, trail = g.euler_path_circuit()
-        assert kind == "circuit"
-        assert len(trail) == g.num_edges + 1
-        assert trail[0] == trail[-1]
+        methods: tuple[Literal["hierholzer", "fleury"], ...] = (
+            "hierholzer",
+            "fleury",
+        )
 
-        # Undirected Euler path (2 odd vertices)
-        path_graph = Graph({1: [2], 2: [1, 3], 3: [2]})
-        kind, trail = path_graph.euler_path_circuit()
-        assert kind == "path"
-        assert trail in ([1, 2, 3], [3, 2, 1])
+        # Undirected Euler circuit (K3)
+        for method in methods:
+            kind, trail = g.euler_path_circuit(method=method)
+            assert kind == "circuit"
+            assert len(trail) == g.num_edges + 1
+            assert trail[0] == trail[-1]
+            used = [
+                frozenset((u, v)) for u, v in zip(trail, trail[1:], strict=False)
+            ]
+            assert set(used) == set(g.edges)
+
+        # Undirected Euler path with bridge listed first (from triangle + tail)
+        bridge_graph = Graph({0: [1, 2], 1: [0, 2], 2: [3, 0, 1], 3: [2]})
+        original_adj = {u: list(nbrs) for u, nbrs in bridge_graph.adj_list.items()}
+        for method in methods:
+            kind, trail = bridge_graph.euler_path_circuit(method=method)
+            assert kind == "path"
+            assert len(trail) == bridge_graph.num_edges + 1
+            used = [
+                frozenset((u, v)) for u, v in zip(trail, trail[1:], strict=False)
+            ]
+            assert set(used) == set(bridge_graph.edges)
+            assert bridge_graph.adj_list == original_adj
 
         # Directed Euler circuit
         dir_cycle = Graph({1: [2], 2: [3], 3: [1]})
-        kind, trail = dir_cycle.euler_path_circuit()
-        assert kind == "circuit"
-        assert trail == [1, 2, 3, 1]
+        for method in methods:
+            kind, trail = dir_cycle.euler_path_circuit(method=method)
+            assert kind == "circuit"
+            assert trail == [1, 2, 3, 1]
+
+        # Directed Euler path with dead-end edge listed before cycle edge
+        dir_path = Graph({1: [3, 2], 2: [1], 3: []})
+        for method in methods:
+            kind, trail = dir_path.euler_path_circuit(method=method)
+            assert kind == "path"
+            assert trail == [1, 2, 1, 3]
+
+        # Disconnected even-degree graph has no Eulerian trail
+        disconnected_euler = Graph(
+            {
+                1: [2, 3],
+                2: [1, 3],
+                3: [1, 2],
+                4: [5, 6],
+                5: [4, 6],
+                6: [4, 5],
+            }
+        )
+        for method in methods:
+            assert disconnected_euler.euler_path_circuit(method=method) == (None, [])
 
 
 class TestPathsAndMST:

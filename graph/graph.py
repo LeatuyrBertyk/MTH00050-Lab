@@ -363,20 +363,93 @@ class Graph:
 
         return res
 
+    @staticmethod
+    def _dfs_count(remain: dict[Any, list[Any]], start: Any) -> int:
+        """Count vertices reachable from ``start`` in ``remain`` using DFS."""
+        visited = {start}
+        stack = [start]
+
+        while stack:
+            cur = stack.pop()
+            for nxt in remain[cur]:
+                if nxt not in visited:
+                    visited.add(nxt)
+                    stack.append(nxt)
+
+        return len(visited)
+
+    def _is_valid_next_edge(
+        self, remain: dict[Any, list[Any]], u: Any, v: Any
+    ) -> bool:
+        """Return ``True`` if ``(u, v)`` is a valid next edge for Fleury."""
+        if len(remain[u]) == 1:
+            return True
+
+        count_before = self._dfs_count(remain, u)
+
+        remain[u].remove(v)
+        if not self.is_directed and u != v:
+            remain[v].remove(u)
+
+        count_after = self._dfs_count(remain, v)
+
+        remain[u].append(v)
+        if not self.is_directed and u != v:
+            remain[v].append(u)
+
+        return count_before <= count_after
+
+    def _hierholzer(self, start: Any, remain: dict[Any, list[Any]]) -> list[Any]:
+        """Construct an Eulerian trail from ``start`` using Hierholzer's algorithm."""
+        res: list[Any] = []
+        stack = [start]
+
+        while stack:
+            cur = stack[-1]
+            if remain[cur]:
+                nxt = remain[cur].pop()
+                if not self.is_directed and cur != nxt:
+                    remain[nxt].remove(cur)
+                stack.append(nxt)
+            else:
+                res.append(stack.pop())
+
+        res.reverse()
+        return res
+
+    def _fleury(self, start: Any, remain: dict[Any, list[Any]]) -> list[Any]:
+        """Construct an Eulerian trail from ``start`` using Fleury's algorithm."""
+        trail: list[Any] = [start]
+        cur = start
+
+        while remain[cur]:
+            for nxt in list(remain[cur]):
+                if self._is_valid_next_edge(remain, cur, nxt):
+                    remain[cur].remove(nxt)
+                    if not self.is_directed and cur != nxt:
+                        remain[nxt].remove(cur)
+                    trail.append(nxt)
+                    cur = nxt
+                    break
+            else:
+                break
+
+        return trail
+
     def euler_path_circuit(
-        self, method: Literal["hierholzer"] = "hierholzer"
+        self, method: Literal["hierholzer", "fleury"] = "hierholzer"
     ) -> tuple[Literal["path", "circuit"] | None, list[Any]]:
-        """Find an Eulerian path or circuit using Hierholzer's algorithm.
+        """Find an Eulerian path or circuit using Hierholzer's or Fleury's algorithm.
 
         Args:
-            method: Algorithm name (currently supports ``"hierholzer"``).
+            method: Algorithm name, either ``"hierholzer"`` or ``"fleury"``.
 
         Returns:
             Tuple ``(kind, trail)`` where ``kind`` is ``"path"``, ``"circuit"``,
             or ``None`` if no Eulerian trail exists, and ``trail`` is the vertex
             sequence (or ``[]``).
         """
-        if self.is_empty or method != "hierholzer":
+        if self.is_empty or method not in ("hierholzer", "fleury"):
             return (None, [])
 
         euler_type: Literal["path", "circuit"]
@@ -414,21 +487,13 @@ class Graph:
         if start is None:
             return (None, [])
 
-        res: list[Any] = []
         remain = {v: list(self.adj_list[v]) for v in self.vertices}
-        stack = [start]
+        res = (
+            self._hierholzer(start, remain)
+            if method == "hierholzer"
+            else self._fleury(start, remain)
+        )
 
-        while stack:
-            cur = stack[-1]
-            if remain[cur]:
-                u = remain[cur].pop()
-                if not self.is_directed:
-                    remain[u].remove(cur)
-                stack.append(u)
-            else:
-                res.append(stack.pop())
-
-        res.reverse()
         if len(res) == self.num_edges + 1:
             return (euler_type, res)
         return (None, [])

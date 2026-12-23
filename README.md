@@ -145,21 +145,22 @@ ruff check .
 
 ## Algorithm complexity overview
 
-| Module    | Function / Method                 | Algorithm / Technique                             | Time Complexity                                              |
-| :-------- | :-------------------------------- | :------------------------------------------------ | :----------------------------------------------------------- |
-| `graph`   | `Graph.traverse`                  | BFS / Iterative DFS                               | $O(V + E)$                                                   |
-| `graph`   | `Graph.euler_path_circuit`        | Hierholzer's algorithm                            | $O(V + E)$ (directed) / $O(V + E \cdot \Delta)$ (undirected) |
-| `graph`   | `find_path`                       | BFS / Iterative DFS                               | $O(V + E)$                                                   |
-| `graph`   | `dijkstra`                        | Dijkstra (binary heap)                            | $O((V + E) \log V)$                                          |
-| `graph`   | `prim`                            | Prim (binary heap + required edges)               | $O((V + E) \log V)$                                          |
-| `graph`   | `kruskal`                         | Kruskal (DSU with path compression & union size)  | $O(E \log E)$                                                |
-| `bst`     | `BST.add`                         | Recursive BST insertion                           | $O(h)$ ($O(\log n)$ balanced, $O(n)$ worst)                  |
-| `bst`     | `BST.traverse`                    | Recursive in/pre/post-order                       | $O(n)$                                                       |
-| `bst`     | `in_pre` / `in_post`              | Hash-indexed divide and conquer                   | $O(n)$                                                       |
-| `bst`     | `pre_post`                        | Sort keys + `in_post`                             | $O(n \log n)$                                                |
-| `network` | `max_flow(..., "ford-fulkerson")` | Ford-Fulkerson (DFS augmenting paths)             | $O(E \cdot \lvert f^* \rvert)$                               |
-| `network` | `max_flow(..., "edmonds-karp")`   | Edmonds-Karp (BFS shortest augmenting paths)      | $O(V E^2)$                                                   |
-| `network` | `min_cut`                         | Edmonds-Karp + residual reachability BFS          | $O(V E^2)$                                                   |
+| Module    | Function / Method                             | Algorithm / Technique                            | Time Complexity                                              |
+| :-------- | :-------------------------------------------- | :----------------------------------------------- | :----------------------------------------------------------- |
+| `graph`   | `Graph.traverse`                              | BFS / Iterative DFS                              | $O(V + E)$                                                   |
+| `graph`   | `Graph.euler_path_circuit(..., "hierholzer")` | Hierholzer's algorithm                           | $O(V + E)$ (directed) / $O(V + E \cdot \Delta)$ (undirected) |
+| `graph`   | `Graph.euler_path_circuit(..., "fleury")`     | Fleury's algorithm (DFS bridge check)            | $O(E(V + E))$                                                |
+| `graph`   | `find_path`                                   | BFS / Iterative DFS                              | $O(V + E)$                                                   |
+| `graph`   | `dijkstra`                                    | Dijkstra (binary heap)                           | $O((V + E) \log V)$                                          |
+| `graph`   | `prim`                                        | Prim (binary heap + required edges)              | $O((V + E) \log V)$                                          |
+| `graph`   | `kruskal`                                     | Kruskal (DSU with path compression & union size) | $O(E \log E)$                                                |
+| `bst`     | `BST.add`                                     | Recursive BST insertion                          | $O(h)$ ($O(\log n)$ balanced, $O(n)$ worst)                  |
+| `bst`     | `BST.traverse`                                | Recursive in/pre/post-order                      | $O(n)$                                                       |
+| `bst`     | `in_pre` / `in_post`                          | Hash-indexed divide and conquer                  | $O(n)$                                                       |
+| `bst`     | `pre_post`                                    | Sort keys + `in_post`                            | $O(n \log n)$                                                |
+| `network` | `max_flow(..., "ford-fulkerson")`             | Ford-Fulkerson (DFS augmenting paths)            | $O(E \cdot \lvert f^* \rvert)$                               |
+| `network` | `max_flow(..., "edmonds-karp")`               | Edmonds-Karp (BFS shortest augmenting paths)     | $O(V E^2)$                                                   |
+| `network` | `min_cut`                                     | Edmonds-Karp + residual reachability BFS         | $O(V E^2)$                                                   |
 
 ---
 
@@ -295,18 +296,20 @@ Traverses reachable vertices starting from `start`.
 ```python
 def euler_path_circuit(
     self,
-    method: Literal["hierholzer"] = "hierholzer",
+    method: Literal["hierholzer", "fleury"] = "hierholzer",
 ) -> tuple[Literal["path", "circuit"] | None, list[Any]]
 ```
 
-Determines whether an Eulerian path or Eulerian circuit exists and constructs it using **Hierholzer's algorithm**.
+Determines whether an Eulerian path or Eulerian circuit exists and constructs it using **Hierholzer's** or **Fleury's** algorithm.
 
 - **Parameters:**
-  - `method` (`Literal["hierholzer"]`, default `"hierholzer"`): Algorithm selector.
+  - `method` (`Literal["hierholzer", "fleury"]`, default `"hierholzer"`):
+    - `"hierholzer"`: Stack-based Hierholzer's algorithm.
+    - `"fleury"`: Bridge-avoiding Fleury's algorithm using DFS reachability checks.
 - **Returns:**
   - `("circuit", trail)` if every vertex has even degree (undirected) or `in_degree == out_degree` (directed) and all edges are covered in one closed trail.
   - `("path", trail)` if exactly 2 vertices have odd degree (undirected), or exactly one vertex has `out - in == 1` and one has `in - out == 1` (directed), covering all edges.
-  - `(None, [])` if no Eulerian trail/circuit exists or the graph is empty.
+  - `(None, [])` if no Eulerian trail/circuit exists, the graph is empty, or `method` is invalid.
 
 ---
 
