@@ -154,11 +154,7 @@ class Graph:
 
         for count in range(self.num_vertices):
             nxt = next(
-                (
-                    u
-                    for u in self.adj_list[cur]
-                    if (self.is_directed or u != prev)
-                ),
+                (u for u in self.adj_list[cur] if (self.is_directed or u != prev)),
                 None,
             )
             if nxt is None:
@@ -324,9 +320,7 @@ class Graph:
 
         return components
 
-    def traverse(
-        self, start: Any, method: Literal["bfs", "dfs"] = "bfs"
-    ) -> list[Any]:
+    def traverse(self, start: Any, method: Literal["bfs", "dfs"] = "bfs") -> list[Any]:
         """Traverse the graph starting from ``start`` using BFS or DFS.
 
         Args:
@@ -378,9 +372,7 @@ class Graph:
 
         return len(visited)
 
-    def _is_valid_next_edge(
-        self, remain: dict[Any, list[Any]], u: Any, v: Any
-    ) -> bool:
+    def _is_valid_next_edge(self, remain: dict[Any, list[Any]], u: Any, v: Any) -> bool:
         """Return ``True`` if ``(u, v)`` is a valid next edge for Fleury."""
         if len(remain[u]) == 1:
             return True
@@ -455,8 +447,7 @@ class Graph:
         euler_type: Literal["path", "circuit"]
         if self.is_directed:
             if not all(
-                abs(self.in_degree(u) - self.out_degree(u)) <= 1
-                for u in self.vertices
+                abs(self.in_degree(u) - self.out_degree(u)) <= 1 for u in self.vertices
             ):
                 return (None, [])
             starts = [
